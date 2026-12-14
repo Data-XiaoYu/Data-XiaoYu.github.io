@@ -991,3 +991,36 @@ body {
 }
 
 
+
+
+/* ---------- project tag in the tag lists ---------- */
+.home-blog .home-blog-wrapper .info-wrapper .tags .fury-project-tag,
+.tags-wrapper > .tags .fury-project-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--fury-accent);
+  border-radius: 999px;
+  background: var(--fury-accent-soft);
+  color: var(--fury-accent) !important;
+  font-family: var(--fury-sans);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none !important;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.home-blog .home-blog-wrapper .info-wrapper .tags .fury-project-tag {
+  margin: 0;
+  padding: 4px 11px;
+  font-size: .73rem;
+}
+.tags-wrapper > .tags .fury-project-tag {
+  padding: 6px 14px;
+  font-size: .82rem;
+}
+.home-blog .home-blog-wrapper .info-wrapper .tags .fury-project-tag:hover,
+.tags-wrapper > .tags .fury-project-tag:hover {
+  background: var(--fury-accent);
+  color: #fff !important;
+  transform: translateY(-1px);
+  text-decoration: none !important;
+}
