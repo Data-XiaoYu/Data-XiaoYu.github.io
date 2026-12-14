@@ -10,7 +10,7 @@
   <id>http://yoursite.com/</id>
   
   <author>
-    <name>LightWind</name>
+    <name>Fury</name>
     
   </author>
   
@@ -23,7 +23,7 @@
     <published>2020-07-17T18:20:10.550Z</published>
     <updated>2020-07-17T18:20:10.550Z</updated>
     
-    <content type="html"><![CDATA[<link rel="stylesheet" class="aplayer-secondary-style-marker" href="\assets\css\APlayer.min.css"><script src="\assets\js\APlayer.min.js" class="aplayer-secondary-script-marker"></script><hr><p>title: 我的第一篇博客<br>date: 2020-07-18 02:09:50<br>tags:<br>—##这是我的第一篇博客</p><hr><p>欢迎大家光临我的博客<br>我是一名U3D游戏开发工程师傅<br>我的微信：MataData<br>欢迎大家联系我哈</p><hr>]]></content>
+    <content type="html"><![CDATA[<link rel="stylesheet" class="aplayer-secondary-style-marker" href="\assets\css\APlayer.min.css"><script src="\assets\js\APlayer.min.js" class="aplayer-secondary-script-marker"></script><hr><p>title: 我的第一篇博客<br>date: 2020-07-18 02:09:50<br>tags:<br>—##这是我的第一篇博客</p><hr><p>欢迎大家光临我的博客<br>这里记录我的技术笔记与日常思考。<br>欢迎交流。<br></p><hr>]]></content>
     
     <summary type="html">
     
