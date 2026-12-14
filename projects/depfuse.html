@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DEP-Fuse · Fury</title>
+  <meta name="description" content="DEP-Fuse：面向红外与可见光图像融合的差异证据保留框架，包含方法介绍、代码讲解、运行方式与许可证信息。">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/projects/projects.css">
+</head>
+<body>
+  <header class="proj-header">
+    <a class="proj-brand" href="/">
+      <img src="/logo.png" alt="Fury">
+      <span>Fury</span>
+    </a>
+    <nav class="proj-nav" aria-label="主导航">
+      <a href="/" class="home-link">首页</a>
+      <a href="/tag/" class="opt">标签</a>
+      <a href="/timeLine/" class="opt">时间轴</a>
+      <a href="/projects/depfuse.html" class="active">DEPFuse</a>
+      <a href="/projects/qsfusion.html">QSFusion</a>
+    </nav>
+  </header>
+
+  <main class="proj-main">
+    <section class="proj-hero">
+      <p class="kicker">RESEARCH · INFRARED–VISIBLE IMAGE FUSION</p>
+      <h1>DEP-Fuse</h1>
+      <p class="paper-title">Beyond Cross-Modal Consistency: Discrepant Evidence Preservation for Infrared and Visible Image Fusion</p>
+      <div class="badges">
+        <span class="badge">AAAI-27</span>
+        <span class="badge">PyTorch</span>
+        <span class="badge neutral">MIT License</span>
+      </div>
+      <p class="lead">
+        DEP-Fuse 是一个面向红外与可见光图像融合的框架，核心是<strong>差异证据保留（Discrepant Evidence Preservation）</strong>。
+        它不只强调跨模态一致性，也关注那些只在一个模态中出现的局部热目标、弱边缘与细纹理，避免它们在跨模态交互中被稀释。
+        该工作已被 AAAI-27 Main Technical Track 接收。
+      </p>
+      <div class="proj-actions">
+        <a class="btn primary" href="https://github.com/Data-XiaoYu/DEPFuse" target="_blank" rel="noopener">查看源码 ↗</a>
+        <a class="btn" href="#modules">代码讲解</a>
+        <a class="btn" href="#license">版权与许可</a>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="目录">
+      <a href="#overview">研究背景</a>
+      <a href="#method">方法总览</a>
+      <a href="#code">代码结构</a>
+      <a href="#modules">核心讲解</a>
+      <a href="#run">快速开始</a>
+      <a href="#results">示例结果</a>
+      <a href="#license">版权与许可</a>
+    </nav>
+
+    <section id="overview">
+      <h2 class="proj-h2">为什么需要 DEP-Fuse</h2>
+      <p>
+        红外与可见光融合的常见训练目标强调跨模态一致性：让两路特征和重建结果在共享结构上对齐。
+        这确实能强化共同场景，但也可能削弱只在一个模态中出现的证据，例如局部热目标、弱边缘和细微纹理。
+        DEP-Fuse 把这类信息称为 <strong>Discrepant Evidence（DE）</strong>，把跨模态交互中的削弱称为
+        <strong>Feature Dilution（FD）</strong>。目标是在保留共享结构的同时，把这些“只对某一模态成立”的证据保留到融合结果中。
+      </p>
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>CES</h3>
+          <p>Complementary Evidence Selection：同时保留正相似与负相似的响应候选。</p>
+        </div>
+        <div class="feature">
+          <h3>ACR</h3>
+          <p>Adaptive Complementary Rebalancing：用通道级门控按输入自适应地平衡两类响应。</p>
+        </div>
+        <div class="feature">
+          <h3>DDP</h3>
+          <p>Discrepant Detail Preservation：共享证据平均聚合，差异细节逐点取最大。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2 class="proj-h2">方法总览</h2>
+      <p>
+        模型由三部分组成：<strong>EvidenceStem</strong> 把两路图像映射到同一嵌入空间，并拆出共享特征与私有特征；
+        <strong>Evidence Exchange</strong> 在共享分支和细节分支分别做 CES 交互与聚合；
+        <strong>DEPReconstructionDecoder</strong> 拼接两路结果并重建融合图像。
+      </p>
+      <div class="flow">
+        <div class="node">可见光 VI<small>Y 通道</small></div>
+        <div class="node">红外 IR<small>灰度图</small></div>
+        <span class="arrow">→</span>
+        <div class="node accent">EvidenceStem<small>共享 4×TransformerBlock<br>私有 2×StarBlock</small></div>
+        <span class="arrow">→</span>
+        <div class="node accent">Evidence Exchange<small>CES 互补选择<br>ACR 自适应重平衡</small></div>
+        <span class="arrow">→</span>
+        <div class="node">Reconstruction<small>拼接 → 降维 → Transformer → 卷积</small></div>
+        <span class="arrow">→</span>
+        <div class="node">融合图像</div>
+      </div>
+      <p>
+        默认设置下，共享证据交换（<code>SharedEvidenceExchange</code>）使用 <code>origin</code> 注意力模式，交互后对两路特征取平均；
+        差异细节交换（<code>DiscrepantDetailExchange</code>）使用 <code>adaptive</code> 模式，交互后逐点取最大（<code>torch.max</code>），即 DDP 的做法。
+        代码里也保留了 <code>reverse</code>、<code>hybrid</code> 等模式，可在训练/测试参数中切换。
+      </p>
+      <p>
+        训练使用 MSRS 训练集；论文实验在 LLVIP、M³FD、MSRS 和 TNO 上评估。仓库自带 4 组示例对及融合结果，可直接用预训练权重复现。
+      </p>
+    </section>
+
+    <section id="code">
+      <h2 class="proj-h2">代码结构</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>路径</th><th>作用</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>modules/dep_fuse_model.py</code></td>
+              <td>核心模型：<code>EvidenceStem</code>、<code>ConsistentComplementarySelection</code>、<code>SharedEvidenceExchange</code>、<code>DiscrepantDetailExchange</code>、<code>DEPEvidenceEncoder</code>、<code>DEPReconstructionDecoder</code>、<code>DiscrepantEvidenceFusion</code>。</td>
+            </tr>
+            <tr>
+              <td><code>modules/dep_fuse_blocks.py</code></td>
+              <td>基础模块：<code>TransformerBlock</code>、<code>StarBlock</code>、<code>LayerNorm</code>、<code>FeedForward</code>、<code>Attention</code>。</td>
+            </tr>
+            <tr>
+              <td><code>utils/train_utils.py</code></td>
+              <td><code>Fusionloss</code>（像素 + 梯度损失）与随机种子设置。</td>
+            </tr>
+            <tr>
+              <td><code>train.py</code> / <code>test.py</code></td>
+              <td>训练与推理入口；<code>options.py</code> 定义测试选项。</td>
+            </tr>
+            <tr>
+              <td><code>depfuse.pth</code></td>
+              <td>MSRS 训练的预训练权重。</td>
+            </tr>
+            <tr>
+              <td><code>test_data/</code>、<code>outputs/</code></td>
+              <td>4 组示例输入（<code>vi/</code>、<code>ir/</code>）及对应融合结果。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="modules">
+      <h2 class="proj-h2">核心代码讲解</h2>
+
+      <h3>1. 先把“共享证据”和“私有细节”分开</h3>
+      <p>
+        <code>EvidenceStem</code> 先经过一个 3×3 卷积，再送入两条分支：
+        <code>share_enc</code> 是 4 个 <code>TransformerBlock</code>，用于建模两路图像共有的结构；
+        <code>private_enc</code> 是 2 个 <code>StarBlock</code>，用于保留模态特有的细节。
+        后续交换在共享分支和细节分支上分别进行，避免共享结构把私有细节“抹平”。
+      </p>
+      <pre><code># modules/dep_fuse_model.py · EvidenceStem（简化）
+x = self.stem(img)
+return self.share_enc(x), self.private_enc(x)</code></pre>
+
+      <h3>2. CES + ACR：把负相似响应也保留下来</h3>
+      <p>
+        在 <code>ConsistentComplementarySelection</code> 中，<code>main</code> 提供 K 和 V，<code>aux</code> 提供 Q；
+        先算相似度 <code>score = q @ kᵀ × temperature</code>，再得到两类注意力：
+        <code>attn_pos = softmax(score)</code> 与 <code>attn_neg = softmax(-de_alpha × score)</code>。
+        后者对应“负相似”的互补候选；<code>adaptive</code> / <code>acr</code> 模式会用 ACR 门控把两者混合起来：
+      </p>
+      <pre><code># 正/负相似响应
+attn_pos = score.softmax(dim=-1)
+attn_neg = (-self.de_alpha * score).softmax(dim=-1)
+
+# ACR：按通道差异自适应分配权重
+diff = torch.mean(torch.abs(main - aux), dim=(-2, -1))
+diff = diff.reshape(b, self.num_heads, c // self.num_heads, 1)
+diff = (diff - diff.mean(dim=2, keepdim=True)) / (
+    diff.std(dim=2, keepdim=True, unbiased=False) + 1e-6)
+gate = torch.sigmoid(self.acr_beta * diff)
+
+attn = (1.0 - gate) * attn_pos + gate * attn_neg</code></pre>
+      <p>
+        注意这里的 <code>main</code> 和 <code>aux</code> 会互换角色：在 <code>SharedEvidenceExchange</code> /
+        <code>DiscrepantDetailExchange</code> 中，可见光和红外会分别作为对方的辅助输入，因此融合后的特征同时收到双向的互补信息。
+      </p>
+
+      <h3>3. 共享证据与差异细节的聚合方式</h3>
+      <p>
+        两路特征各自完成注意力与 FFN 的残差更新后，共享分支取平均，细节分支逐点取最大：
+      </p>
+      <pre><code># SharedEvidenceExchange
+vi = vi + self.attn_vi(vi_norm, ir_norm)
+vi = vi + self.ffn_vi(self.norm2_vi(vi))
+...
+out = (vi + ir) / 2
+
+# DiscrepantDetailExchange
+...
+out = torch.max(vi, ir)</code></pre>
+      <p>
+        平均聚合让共同结构更稳定；逐点最大则保留更显著的局部响应，对应 DDP 中“细节证据不被平均掉”的考虑。
+      </p>
+
+      <h3>4. 重建与训练损失</h3>
+      <p>
+        <code>DEPReconstructionDecoder</code> 先把共享特征和私有特征拼接，经 1×1 卷积降维，再过两个
+        <code>TransformerBlock</code>，最后用两层 3×3 卷积输出单通道融合图像（sigmoid 归一化）。
+        训练时使用 <code>Fusionloss</code>：像素项用 11×11 均值滤波在可见光与红外之间选择局部证据，
+        梯度项对两路 Sobel 梯度的逐点最大做 L1，总损失为：
+      </p>
+      <pre><code>mask = torch.where((vi_mean - ir_mean) > 0, one, zero)
+loss_in = mask * mse(vi, out) + (1 - mask) * mse(ir, out)
+...
+loss_total = loss_in + 10 * loss_grad</code></pre>
+      <div class="note">
+        模型文件里还定义了 <code>EvidenceDecompositionProbe</code>（<code>vi2ir</code> / <code>ir2vi</code>
+        两个跨模态重建探针，使用 SSIM + MSE），但默认的 <code>train.py</code> 只训练
+        <code>encoder</code> / <code>decoder</code> / <code>fuse</code> 三个模块，没有把该探针接入主损失；
+        阅读代码时可以把它视为保留的辅助/分析组件。
+      </div>
+      <p class="small muted">
+        参数提示：<code>train.py</code> 中对应 <code>--share_attn_mode</code> / <code>--private_attn_mode</code>；
+        推理脚本 <code>test.py</code> 通过 <code>options.py</code> 的 <code>shared_response_mode</code> /
+        <code>detail_response_mode</code> 传入。
+      </p>
+    </section>
+
+    <section id="run">
+      <h2 class="proj-h2">快速开始</h2>
+      <p>环境：Python 3.10.11。先安装依赖，再运行推理；可见光和红外图像需要同名配对。</p>
+      <pre><code>git clone https://github.com/Data-XiaoYu/DEPFuse.git
+cd DEPFuse
+pip install -r requirements.txt
+
+python test.py \
+  --ckpt_path ./depfuse.pth \
+  --vi_path ./test_data/vi \
+  --ir_path ./test_data/ir \
+  --out_path ./outputs</code></pre>
+      <p>从头训练（完整参数见 <code>train.py</code> 与 README）：</p>
+      <pre><code>python train.py \
+  --train_vi_dir ./data/train/vi \
+  --train_ir_dir ./data/train/ir \
+  --save_dir ./checkpoints \
+  --epochs 100 --batch_size 4 --lr 1e-4</code></pre>
+      <p>
+        数据目录采用 <code>vi/</code> 与 <code>ir/</code> 两个子目录，用相同文件名自动配对。
+        仓库中的 <code>outputs/</code> 已经保存了 4 组示例对的融合结果，因此不额外准备数据也能验证预训练权重。
+      </p>
+    </section>
+
+    <section id="results">
+      <h2 class="proj-h2">示例结果</h2>
+      <p>以下 4 张图来自仓库 <code>outputs/</code>，对应 <code>test_data/</code> 中的 4 组输入。</p>
+      <div class="gallery">
+        <figure>
+          <img loading="lazy" src="/projects/assets/depfuse-1.jpg" alt="DEP-Fuse 示例融合结果 1">
+          <figcaption>示例 01 · outputs/1.png</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="/projects/assets/depfuse-2.jpg" alt="DEP-Fuse 示例融合结果 2">
+          <figcaption>示例 02 · outputs/2.png</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="/projects/assets/depfuse-3.jpg" alt="DEP-Fuse 示例融合结果 3">
+          <figcaption>示例 03 · outputs/3.png</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="/projects/assets/depfuse-4.jpg" alt="DEP-Fuse 示例融合结果 4">
+          <figcaption>示例 04 · outputs/4.png</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="license">
+      <h2 class="proj-h2">版权与许可</h2>
+      <div class="license">
+        <p><strong>MIT License</strong> · Copyright (c) 2026 DEP-Fuse Authors</p>
+        <p>
+          仓库中的代码以 MIT License 发布。根据许可证要求，下面保留完整版权与许可声明。
+          页面中的讲解与排版内容 © 2026 Fury，转载请注明出处。
+        </p>
+        <details>
+          <summary>展开完整 MIT License</summary>
+          <pre class="license-text">MIT License
+
+Copyright (c) 2026 DEP-Fuse Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </details>
+        <p>
+          <a href="https://github.com/Data-XiaoYu/DEPFuse/blob/main/LICENSE" target="_blank" rel="noopener">在 GitHub 查看原始 LICENSE ↗</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="proj-footer">
+    <p>© 2021 – 2026 Fury · 项目代码遵循各自仓库的 MIT License。</p>
+    <p><a href="/">返回博客首页</a></p>
+  </footer>
+</body>
+</html>

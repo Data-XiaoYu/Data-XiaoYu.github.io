@@ -817,3 +817,50 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* ---------- navbar vertical alignment + project dropdown ---------- */
+.navbar .nav-links {
+  display: flex !important;
+  align-items: center !important;
+}
+.navbar .nav-item {
+  display: flex !important;
+  align-items: center !important;
+  height: 36px;
+  line-height: 1 !important;
+}
+.navbar .nav-item > .dropdown-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  height: 36px !important;
+}
+.navbar .nav-item > .dropdown-wrapper > .dropdown-title {
+  height: 36px !important;
+  line-height: 1.2 !important;
+}
+.navbar .nav-item > a.nav-link {
+  line-height: 1.2 !important;
+}
+.navbar .nav-dropdown .dropdown-item a.nav-link {
+  display: flex !important;
+  align-items: center !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 0 .75rem !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--fury-ink-2) !important;
+  font-size: .86rem !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+}
+.navbar .nav-dropdown .dropdown-item a.nav-link:hover {
+  background: var(--fury-accent-soft) !important;
+  color: var(--fury-accent) !important;
+}
+.navbar .nav-dropdown .dropdown-item a.nav-link .outbound { display: none !important; }
+
+
+/* make click-toggle dropdowns work on touch devices too */
+.dropdown-wrapper.open > .nav-dropdown { display: block !important; }

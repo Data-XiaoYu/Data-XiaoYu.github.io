@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QSFusion · Fury</title>
+  <meta name="description" content="QSFusion：质量引导、语义引导的红外与可见光图像融合框架，包含方法介绍、代码讲解、运行方式与许可证信息。">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/projects/projects.css">
+</head>
+<body>
+  <header class="proj-header">
+    <a class="proj-brand" href="/">
+      <img src="/logo.png" alt="Fury">
+      <span>Fury</span>
+    </a>
+    <nav class="proj-nav" aria-label="主导航">
+      <a href="/" class="home-link">首页</a>
+      <a href="/tag/" class="opt">标签</a>
+      <a href="/timeLine/" class="opt">时间轴</a>
+      <a href="/projects/depfuse.html">DEPFuse</a>
+      <a href="/projects/qsfusion.html" class="active">QSFusion</a>
+    </nav>
+  </header>
+
+  <main class="proj-main">
+    <section class="proj-hero">
+      <p class="kicker">RESEARCH · QUALITY-GUIDED SEMANTIC FUSION</p>
+      <h1>QSFusion</h1>
+      <p class="paper-title">QSFusion: Quality-Guided Semantic Fusion of Infrared and Visible Images</p>
+      <div class="badges">
+        <span class="badge">PyTorch</span>
+        <span class="badge">Semantic Guidance</span>
+        <span class="badge">Reference-free Quality</span>
+        <span class="badge neutral">MIT License</span>
+      </div>
+      <p class="lead">
+        QSFusion 是一个质量引导、语义引导的红外–可见光图像融合框架。
+        它用<strong>自适应语义引导（ASG）</strong>对输入做互补加权，用共享语义编码器约束融合结果的语义一致性，
+        并通过<strong>无参考质量估计器</strong>在不需要参考图像的情况下，让融合结果向更高质量的目标演化。
+      </p>
+      <div class="proj-actions">
+        <a class="btn primary" href="https://github.com/Data-XiaoYu/QSFusion" target="_blank" rel="noopener">查看源码 ↗</a>
+        <a class="btn" href="#modules">代码讲解</a>
+        <a class="btn" href="#license">版权与许可</a>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="目录">
+      <a href="#overview">设计思路</a>
+      <a href="#method">方法总览</a>
+      <a href="#code">代码结构</a>
+      <a href="#modules">核心讲解</a>
+      <a href="#run">快速开始</a>
+      <a href="#license">版权与许可</a>
+    </nav>
+
+    <section id="overview">
+      <h2 class="proj-h2">设计思路</h2>
+      <p>
+        红外图像擅长突出热目标，可见光图像擅长提供纹理和颜色；两路图像经常存在质量差异和语义差异。
+        固定的融合权重很难同时照顾“保留热目标”“保留纹理”“保持语义一致”这几个目标。
+        QSFusion 从输入调制、语义一致性与无参考质量三个角度处理这个问题：
+      </p>
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>ASG</h3>
+          <p>Adaptive Semantic Guidance：结合 Sobel 边缘与轻量卷积，预测像素级注意力掩码，对红外/可见光输入做互补加权。</p>
+        </div>
+        <div class="feature">
+          <h3>语义一致性</h3>
+          <p>共享语义编码器分别提取 S<sub>ir</sub>、S<sub>vi</sub>、S<sub>fused</sub>，用余弦距离让融合结果的语义靠近两路源图像，同时避免源语义坍缩。</p>
+        </div>
+        <div class="feature">
+          <h3>质量自监督</h3>
+          <p>无参考质量估计器预测融合图像的质量分数；质量目标由梯度能量、局部对比度和软熵构成，取两路源图像中的较大者。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2 class="proj-h2">方法总览</h2>
+      <p>
+        输入的红外与可见光图像先经过 <strong>ASGModule</strong> 得到注意力掩码；然后用掩码对两路输入做互补加权，
+        送入两条 <strong>VisibleStreamEncoder</strong> / <strong>InfraredStreamEncoder</strong> 编码器。
+        编码器在 4 个尺度上提取特征，最深层的可见光/红外特征经过
+        <strong>DualStreamCrossAttention</strong>、<strong>FeatureFusionProjection</strong>、
+        <strong>AWVAModule</strong> 与 <strong>MCIModule</strong> 完成跨模态融合；
+        解码阶段用 <strong>UpsampleProjection</strong> 与逐层跳跃融合（<code>fusion_skip_l*</code>）恢复分辨率，
+        最后由 GAE 块细化并输出融合图像。
+      </p>
+      <div class="flow">
+        <div class="node">可见光 VI<small>RGB</small></div>
+        <div class="node">红外 IR<small>RGB</small></div>
+        <span class="arrow">→</span>
+        <div class="node accent">ASGModule<small>Sobel 边缘增强<br>注意力掩码 M</small></div>
+        <span class="arrow">→</span>
+        <div class="node accent">双流多尺度编码<small>Visible / Infrared Stream<br>GAEBlock × 4 尺度</small></div>
+        <span class="arrow">→</span>
+        <div class="node accent">深度跨模态融合<small>Cross-Attention<br>AWVA + MCI</small></div>
+        <span class="arrow">→</span>
+        <div class="node">多尺度解码<small>跳跃融合 + GAE<br>Refinement</small></div>
+        <span class="arrow">→</span>
+        <div class="node">融合图像</div>
+      </div>
+      <p>
+        与主分支并行，模型还会计算 <code>s_ir</code>、<code>s_vi</code>、<code>s_fused</code> 三个语义特征，
+        以及由无参考质量估计器预测的 <code>q_pred</code>。它们共同构成训练时的语义损失和质量损失。
+      </p>
+    </section>
+
+    <section id="code">
+      <h2 class="proj-h2">代码结构</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>路径</th><th>作用</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>modules/qsfusion_model.py</code></td>
+              <td>整体网络 <code>QSFusion</code>：ASG、双流编码器、深度跨模态交互、多尺度解码器、语义分支与质量分支。</td>
+            </tr>
+            <tr>
+              <td><code>modules/semantic_guidance.py</code></td>
+              <td><code>ASGModule</code>：Sobel 边缘增强 + 卷积特征提取 + 掩码生成。</td>
+            </tr>
+            <tr>
+              <td><code>modules/transformer_backbone.py</code></td>
+              <td>GAEBlock（MDTA + CFFN）、可见光/红外编码器、<code>DualStreamCrossAttention</code>、<code>AWVAModule</code>、上下采样投影等。</td>
+            </tr>
+            <tr>
+              <td><code>modules/semantic_encoder.py</code></td>
+              <td><code>SharedSemanticEncoder</code> 与 <code>semantic_cosine_distance</code>。</td>
+            </tr>
+            <tr>
+              <td><code>modules/quality_assessment.py</code></td>
+              <td><code>ReferenceFreeQualityEstimator</code>（Q_net）与 <code>reference_free_quality_target</code>。</td>
+            </tr>
+            <tr>
+              <td><code>modules/scale_interaction.py</code></td>
+              <td><code>MCIModule</code>（多尺度跨维度交互）与 <code>CrossDimBlock</code>。</td>
+            </tr>
+            <tr>
+              <td><code>utils/train_utils.py</code></td>
+              <td><code>QSFusionLoss</code>：强度、SSIM、颜色、梯度、语义和质量损失。</td>
+            </tr>
+            <tr>
+              <td><code>train.py</code> / <code>test.py</code> / <code>datasets.py</code> / <code>options.py</code></td>
+              <td>训练、推理、配对数据读取与命令行参数。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="modules">
+      <h2 class="proj-h2">核心代码讲解</h2>
+
+      <h3>1. ASG：先决定“哪里有信息”</h3>
+      <p>
+        <code>ASGModule</code> 对两路输入分别提取 Sobel 梯度，把边缘加回原图后再送入卷积特征提取器。
+        两路特征拼接后通过掩码网络输出 <code>M</code>：
+      </p>
+      <pre><code># modules/semantic_guidance.py · ASGModule.forward（节选）
+infrared_edge = self.sobel_gradient_magnitude(infrared)
+visible_edge = self.sobel_gradient_magnitude(visible)
+enhanced_ir = infrared + infrared_edge
+enhanced_vis = visible + visible_edge
+...
+attention_mask = self.mask_generation_network(
+    torch.cat([ir_feature, vis_feature], dim=1))
+return torch.sigmoid(attention_mask)</code></pre>
+      <p>
+        在 <code>QSFusion.forward</code> 中，掩码 <code>M</code> 直接作为红外权重，<code>1 - M</code> 作为可见光权重；
+        同时保留 0.05 的残差比例，避免完全丢弃另一路的信息：
+      </p>
+      <pre><code>attention_mask = self.asg(infrared, visible)
+enhanced_infrared = infrared * attention_mask + 0.05 * infrared * (1.0 - attention_mask)
+enhanced_visible = visible * (1.0 - attention_mask) + 0.05 * visible * attention_mask</code></pre>
+
+      <h3>2. 双流骨干：GAEBlock 与多尺度结构</h3>
+      <p>
+        编码器以 <code>GAEBlock</code> 为基本单元，每个块由
+        <strong>MDTA</strong>（Multi-DConv head transposed self-attention）和
+        <strong>CFFN</strong>（卷积前馈网络）组成，二者都采用残差连接。
+        编码器通过 <code>DownsampleProjection</code>（3×3 卷积 + <code>PixelUnshuffle(2)</code>）逐级下采样，
+        解码器则通过 <code>UpsampleProjection</code>（3×3 卷积 + <code>PixelShuffle(2)</code>）逐级恢复。
+      </p>
+      <p>
+        最深层的两路特征先经过双向的 <code>DualStreamCrossAttention</code>，
+        再由 <code>FeatureFusionProjection</code> 拼接并 1×1 降维；随后依次经过
+        <code>AWVAModule</code>（注意力加权值聚合）和 <code>MCIModule</code>：
+      </p>
+      <pre><code>vis_l4, ir_l4 = self.deep_cross_attention(vis_l4, ir_l4)
+deep_feature = self.deep_feature_fusion(vis_l4, ir_l4)
+deep_feature = self.awva(deep_feature)
+deep_feature = self.mci(deep_feature)</code></pre>
+      <p>
+        <code>MCIModule</code> 把特征分别降到 0.5×、0.25× 尺度，经过带空间增强和通道注意力的
+        <code>CrossDimBlock</code> 后插值回原尺寸，与原始尺度拼接，再用可学习的 <code>γ</code> 做残差融合。
+      </p>
+
+      <h3>3. 共享语义编码器与语义损失</h3>
+      <p>
+        <code>SharedSemanticEncoder</code> 是一个 3 层卷积编码器，分别对红外、可见光和融合图像提取语义特征。
+        损失中的语义项可以写成：
+      </p>
+      <pre><code>loss_semantic = (
+    0.5 * semantic_cosine_distance(semantic_fused, semantic_infrared)
+    + 0.5 * semantic_cosine_distance(semantic_fused, semantic_visible)
+    - 0.1 * semantic_cosine_distance(semantic_infrared, semantic_visible)
+).mean()</code></pre>
+      <p>
+        前两项让融合结果的语义同时靠近两路源图像；最后一行的负号会让红外与可见光的语义特征彼此远离一点，
+        起到防止源语义坍缩的作用。
+      </p>
+
+      <h3>4. 无参考质量估计与质量损失</h3>
+      <p>
+        <code>ReferenceFreeQualityEstimator</code>（代码中称为 Q_net）用 3 层卷积 + 全局平均池化 + 线性层，
+        直接从融合图像回归一个质量分数。质量目标不依赖参考图像，由三个指标加权组成：
+        Sobel 梯度能量（权重 1.2）、7×7 局部对比度（1.2）和 16 个 bin 的软直方图熵（0.6）。
+      </p>
+      <pre><code>q_pred = self.reference_free_quality_estimator(fused)
+q_ir = reference_free_quality_target(infrared)
+q_vi = reference_free_quality_target(visible)
+q_star = torch.maximum(q_ir, q_vi).detach()</code></pre>
+      <p>
+        Q_net 的预测值 <code>q_pred</code> 与 <code>q_star</code> 之间的 MSE 构成质量损失。
+        <code>q_star</code> 取两路源图像质量目标的较大值，并 detach 掉，避免把质量分支的梯度传回源目标计算。
+      </p>
+
+      <h3>5. 融合损失与训练配置</h3>
+      <p>
+        <code>QSFusionLoss</code> 把融合损失分为四项：强度（4.0）、SSIM（1.0）、颜色（12.0）和梯度（10.0）；
+        再加上语义项与质量项。训练选项的默认权重为 <code>lambda_semantic = 0.05</code>、
+        <code>lambda_quality = 0.02</code>：
+      </p>
+      <pre><code>fusion_loss = (
+    4.0 * loss_intensity
+    + 1.0 * loss_ssim
+    + 12.0 * loss_color
+    + 10.0 * loss_gradient
+)
+total = fusion_loss + self.lambda_semantic * loss_semantic + self.lambda_quality * loss_quality</code></pre>
+      <p>
+        训练默认使用 AdamW、学习率 1e-4、weight decay 5e-2、batch size 8、crop size 96、训练 100 个 epoch；
+        评估时在验证集上选取 loss 最小的 checkpoint。
+      </p>
+    </section>
+
+    <section id="run">
+      <h2 class="proj-h2">快速开始</h2>
+      <p>
+        推荐 Python 3.10。数据按 <code>train/</code>、<code>test/</code> 组织，每个划分下用
+        <code>vi/</code> + <code>ir/</code>（或 <code>Visible/</code> + <code>Infrared/</code>）配对。
+      </p>
+      <pre><code>git clone https://github.com/Data-XiaoYu/QSFusion.git
+cd QSFusion
+pip install -r requirements.txt
+
+python train.py \
+  --dataset_root ./dataset/train_data \
+  --output_dir ./experiments/qsfusion \
+  --lambda_semantic 0.05 --lambda_quality 0.02</code></pre>
+      <p>独立测试命令（需要按仓库说明准备好 checkpoint）：</p>
+      <pre><code>python test.py \
+  --ckpt_path ./weights/qsfusion_final.pth \
+  --vi_path ./path/to/vi \
+  --ir_path ./path/to/ir \
+  --out_path ./outputs/custom</code></pre>
+      <p>
+        最佳权重默认会保存为 <code>experiments/qsfusion_*/qsfusion_best.pth</code>。
+        单张/批量测试时，推理脚本会按文件名顺序读取两路目录，输出融合图像并打印平均推理时间。
+      </p>
+    </section>
+
+    <section id="license">
+      <h2 class="proj-h2">版权与许可</h2>
+      <div class="license">
+        <p><strong>MIT License</strong> · Copyright (c) 2026 QSFusion Authors</p>
+        <p>
+          仓库中的代码以 MIT License 发布。根据许可证要求，下面保留完整版权与许可声明。
+          页面中的讲解与排版内容 © 2026 Fury，转载请注明出处。
+        </p>
+        <details>
+          <summary>展开完整 MIT License</summary>
+          <pre class="license-text">MIT License
+
+Copyright (c) 2026 QSFusion Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </details>
+        <p>
+          <a href="https://github.com/Data-XiaoYu/QSFusion/blob/main/LICENSE" target="_blank" rel="noopener">在 GitHub 查看原始 LICENSE ↗</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="proj-footer">
+    <p>© 2021 – 2026 Fury · 项目代码遵循各自仓库的 MIT License。</p>
+    <p><a href="/">返回博客首页</a></p>
+  </footer>
+</body>
+</html>
