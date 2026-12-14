@@ -82,29 +82,41 @@
     <section id="method">
       <h2 class="proj-h2">方法总览</h2>
       <p>
-        模型由三部分组成：<strong>EvidenceStem</strong> 把两路图像映射到同一嵌入空间，并拆出共享特征与私有特征；
-        <strong>Evidence Exchange</strong> 在共享分支和细节分支分别做 CES 交互与聚合；
-        <strong>DEPReconstructionDecoder</strong> 拼接两路结果并重建融合图像。
+        两路输入在当前训练/推理脚本中都按单通道灰度读取。<strong>同一个共享权重的 <code>EvidenceStem</code></strong>
+        分别作用于可见光与红外图像：3×3 卷积先把 1 通道输入映射到 64 维，<strong>共享分支</strong>（4 个
+        <code>TransformerBlock</code>）提取跨模态共享证据，<strong>私有分支</strong>（2 个 <code>StarBlock</code>）
+        保留模态特有细节，从而得到 <code>vi_s / ir_s</code> 与 <code>vi_p / ir_p</code> 四组特征。
       </p>
-      <div class="flow">
-        <div class="node">可见光 VI<small>Y 通道</small></div>
-        <div class="node">红外 IR<small>灰度图</small></div>
-        <span class="arrow">→</span>
-        <div class="node accent">EvidenceStem<small>共享 4×TransformerBlock<br>私有 2×StarBlock</small></div>
-        <span class="arrow">→</span>
-        <div class="node accent">Evidence Exchange<small>CES 互补选择<br>ACR 自适应重平衡</small></div>
-        <span class="arrow">→</span>
-        <div class="node">Reconstruction<small>拼接 → 降维 → Transformer → 卷积</small></div>
-        <span class="arrow">→</span>
-        <div class="node">融合图像</div>
-      </div>
+      <figure class="archdiagram">
+        <div class="archdiagram-scroll">
+          <a href="/projects/assets/depfuse-architecture.svg" target="_blank" rel="noopener">
+            <img src="/projects/assets/depfuse-architecture.svg" alt="DEP-Fuse 整体架构：共享权重 EvidenceStem、SharedEvidenceExchange、DiscrepantDetailExchange 与 DEPReconstructionDecoder" loading="lazy">
+          </a>
+        </div>
+        <figcaption>
+          图 1 · DEP-Fuse 整体架构。默认配置下共享交换使用 <code>origin</code>，细节交换使用
+          <code>adaptive / ACR</code>；共享证据平均、差异细节取最大（DDP），再由重建解码器输出单通道融合图。
+          点击图片可查看大图。
+        </figcaption>
+      </figure>
       <p>
-        默认设置下，共享证据交换（<code>SharedEvidenceExchange</code>）使用 <code>origin</code> 注意力模式，交互后对两路特征取平均；
-        差异细节交换（<code>DiscrepantDetailExchange</code>）使用 <code>adaptive</code> 模式，交互后逐点取最大（<code>torch.max</code>），即 DDP 的做法。
-        代码里也保留了 <code>reverse</code>、<code>hybrid</code> 等模式，可在训练/测试参数中切换。
+        在交换阶段，<code>SharedEvidenceExchange</code> 对 <code>vi_s, ir_s</code> 各做一次 CES
+        （main 提供 K/V，aux 提供 Q）与 FFN，然后把两路更新后的特征逐元素取平均；
+        <code>DiscrepantDetailExchange</code> 对 <code>vi_p, ir_p</code> 做同样的双向交互，
+        但默认使用 <code>adaptive / ACR</code> 混合正相似与负相似响应，最后逐点取最大以保留更显著的局部细节。
+        CES 对应的代码类名是 <code>ConsistentComplementarySelection</code>；共享/细节模式可分别通过
+        <code>--share_attn_mode</code> / <code>--private_attn_mode</code> 切换。
       </p>
       <p>
-        训练使用 MSRS 训练集；论文实验在 LLVIP、M³FD、MSRS 和 TNO 上评估。仓库自带 4 组示例对及融合结果，可直接用预训练权重复现。
+        <code>DEPReconstructionDecoder</code> 将 <code>share</code> 与 <code>private</code> 拼接，经 1×1 卷积把
+        2C 降到 C，再经过 2 个 <code>TransformerBlock</code> 与
+        <code>3×3 Conv → LeakyReLU → 3×3 Conv → Sigmoid</code>，输出单通道融合图像。
+        训练使用 <code>Fusionloss</code>：像素项用 11×11 均值滤波在可见光/红外之间选择局部证据，
+        梯度项对两路 Sobel 梯度的逐点最大做 L1；总损失为 <code>pixel + 10 × gradient</code>。
+      </p>
+      <p>
+        训练使用 MSRS 训练集；论文实验在 LLVIP、M³FD、MSRS 和 TNO 上评估。仓库自带 4 组示例对及融合结果，
+        可直接用预训练权重复现。
       </p>
     </section>
 
@@ -207,9 +219,12 @@ out = torch.max(vi, ir)</code></pre>
         训练时使用 <code>Fusionloss</code>：像素项用 11×11 均值滤波在可见光与红外之间选择局部证据，
         梯度项对两路 Sobel 梯度的逐点最大做 L1，总损失为：
       </p>
-      <pre><code>mask = torch.where((vi_mean - ir_mean) > 0, one, zero)
-loss_in = mask * mse(vi, out) + (1 - mask) * mse(ir, out)
-...
+      <pre><code># Fusionloss.pixel_loss
+mask = torch.where((vi_mean - ir_mean) > 0, one, zero)
+loss = mask * mse(vi, out) + (1 - mask) * mse(ir, out)
+loss = torch.mean(loss)
+
+# Fusionloss.forward
 loss_total = loss_in + 10 * loss_grad</code></pre>
       <div class="note">
         模型文件里还定义了 <code>EvidenceDecompositionProbe</code>（<code>vi2ir</code> / <code>ir2vi</code>
@@ -251,6 +266,7 @@ python test.py \
     <section id="results">
       <h2 class="proj-h2">示例结果</h2>
       <p>以下 4 张图来自仓库 <code>outputs/</code>，对应 <code>test_data/</code> 中的 4 组输入。</p>
+      <p class="small muted">注：仓库附带的示例结果是 RGB 预览；当前 <code>test.py</code> 按 <code>GRAY</code> 读取输入并保存单通道结果，重新运行请以代码路径为准。</p>
       <div class="gallery">
         <figure>
           <img loading="lazy" src="/projects/assets/depfuse-1.jpg" alt="DEP-Fuse 示例融合结果 1">

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="870" viewBox="0 0 1200 870" role="img" aria-labelledby="qsf-title qsf-desc">
+<title id="qsf-title">QSFusion architecture</title>
+<desc id="qsf-desc">Adaptive semantic guidance, dual-stream four-level encoders, deep cross-attention fusion, multi-scale skip decoder, and semantic plus reference-free quality supervision.</desc>
+<defs>
+  <filter id="soft" x="-12%" y="-12%" width="124%" height="130%">
+    <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#17191f" flood-opacity="0.075"/>
+  </filter>
+  <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6f6a62"/>
+  </marker>
+  <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#d9480f"/>
+  </marker>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#878d99"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1200" height="870" rx="18" fill="#fbfaf8" stroke="none" stroke-width="1.2" />
+<text x="40" y="40" font-size="11" fill="#d9480f" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" letter-spacing="2.2">ARCHITECTURE · QSFUSION</text>
+<text x="40" y="72" font-size="24" fill="#17191f" font-weight="700" text-anchor="start" font-family="'Georgia','Songti SC','Noto Serif SC',serif">Quality-Guided Semantic Fusion</text>
+<text x="40" y="94" font-size="11.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">3-channel RGB visible / infrared inputs  →  3-channel fused output</text>
+<circle cx="852" cy="44" r="5" fill="#d9480f"/>
+<text x="866" y="48" font-size="10.5" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">fusion path</text>
+<circle cx="960" cy="44" r="5" fill="#3455b0"/>
+<text x="974" y="48" font-size="10.5" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">semantic</text>
+<circle cx="1044" cy="44" r="5" fill="#0f766e"/>
+<text x="1058" y="48" font-size="10.5" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">quality</text>
+<rect x="34" y="230" width="96" height="58" rx="14" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="50" y="254" font-size="13.5" fill="#17191f" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Infrared</text>
+<text x="50" y="272" font-size="10.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">RGB · 3 ch</text>
+<rect x="34" y="380" width="96" height="58" rx="14" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="50" y="404" font-size="13.5" fill="#17191f" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Visible</text>
+<text x="50" y="422" font-size="10.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">RGB · 3 ch</text>
+<line x1="130" y1="259" x2="148" y2="259" stroke="#6f6a62" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<line x1="130" y1="409" x2="148" y2="409" stroke="#6f6a62" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<rect x="150" y="180" width="190" height="290" rx="16" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="168" y="210" font-size="15" fill="#17191f" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">ASGModule</text>
+<text x="168" y="228" font-size="9.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Adaptive Semantic Guidance</text>
+<rect x="168" y="244" width="154" height="34" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="245" y="266" font-size="9.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Sobel edge enhancement</text>
+<text x="168" y="298" font-size="9" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">mask net → M = σ([f_IR, f_VI])</text>
+<rect x="168" y="316" width="154" height="48" rx="9" fill="#fcebe4" stroke="#f0cdbf" stroke-width="1.2" />
+<text x="177" y="335" font-size="9" fill="#d9480f" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">IR′ = IR·M</text>
+<text x="177" y="351" font-size="8.5" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">   + 0.05·IR·(1−M)</text>
+<rect x="168" y="376" width="154" height="48" rx="9" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="177" y="395" font-size="9" fill="#3c414b" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">VI′ = VI·(1−M)</text>
+<text x="177" y="411" font-size="8.5" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">   + 0.05·VI·M</text>
+<text x="168" y="446" font-size="8.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">M ∈ [0,1] · residual ratio 0.05</text>
+<rect x="370" y="150" width="280" height="370" rx="16" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="388" y="178" font-size="15" fill="#17191f" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Dual-stream encoder</text>
+<text x="388" y="196" font-size="9.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">4 levels · GAEBlock = MDTA + CFFN</text>
+<text x="388" y="222" font-size="10.5" fill="#3c414b" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">VisibleStream</text>
+<text x="525" y="222" font-size="10.5" fill="#3c414b" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">InfraredStream</text>
+<rect x="388" y="238" width="117" height="40" rx="9" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="446" y="263" font-size="9.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L1 · GAE ×2</text>
+<rect x="388" y="292" width="117" height="40" rx="9" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="446" y="317" font-size="9.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L2 · GAE ×2</text>
+<rect x="388" y="346" width="117" height="40" rx="9" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="446" y="371" font-size="9.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L3 · GAE ×2</text>
+<rect x="388" y="400" width="117" height="40" rx="9" fill="#fcebe4" stroke="#f0cdbf" stroke-width="1.2" />
+<text x="446" y="425" font-size="9.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L4 · GAE ×2</text>
+<line x1="446" y1="278" x2="446" y2="288" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="446" y1="332" x2="446" y2="342" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="446" y1="386" x2="446" y2="396" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<rect x="525" y="238" width="117" height="40" rx="9" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="583" y="263" font-size="9.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L1 · GAE ×2</text>
+<rect x="525" y="292" width="117" height="40" rx="9" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="583" y="317" font-size="9.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L2 · GAE ×2</text>
+<rect x="525" y="346" width="117" height="40" rx="9" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="583" y="371" font-size="9.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L3 · GAE ×2</text>
+<rect x="525" y="400" width="117" height="40" rx="9" fill="#fcebe4" stroke="#f0cdbf" stroke-width="1.2" />
+<text x="583" y="425" font-size="9.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L4 · GAE ×2</text>
+<line x1="583" y1="278" x2="583" y2="288" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="583" y1="332" x2="583" y2="342" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="583" y1="386" x2="583" y2="396" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<text x="388" y="490" font-size="8.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L1–L3 → skip fusion</text>
+<text x="388" y="505" font-size="8.5" fill="#d9480f" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L4 → deep fusion</text>
+<rect x="680" y="210" width="230" height="240" rx="16" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="700" y="238" font-size="15" fill="#17191f" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Deep fusion @ L4</text>
+<text x="700" y="256" font-size="9.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">cross-modal bridge</text>
+<rect x="700" y="274" width="190" height="30" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="795" y="294" font-size="9.3" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">DualStreamCrossAttention</text>
+<rect x="700" y="312" width="190" height="30" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="795" y="332" font-size="9.3" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">FeatureFusionProjection</text>
+<rect x="700" y="350" width="190" height="30" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="795" y="370" font-size="9.3" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">AWVAModule</text>
+<rect x="700" y="388" width="190" height="30" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="795" y="408" font-size="9.3" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">MCIModule</text>
+<line x1="795" y1="304" x2="795" y2="312" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="795" y1="342" x2="795" y2="350" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="795" y1="380" x2="795" y2="388" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<rect x="940" y="150" width="230" height="380" rx="16" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="960" y="178" font-size="15" fill="#17191f" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Multi-scale decoder</text>
+<text x="960" y="196" font-size="9.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">skip fusion + GAE</text>
+<rect x="960" y="216" width="190" height="38" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="1055" y="240" font-size="9.3" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L4 · deep_decoder ×2</text>
+<rect x="960" y="262" width="190" height="50" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="970" y="282" font-size="8.8" fill="#3c414b" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">↑ L3 · upsample + skip(L3)</text>
+<text x="970" y="298" font-size="8.6" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">1×1 Conv → decoder_L3 ×2</text>
+<rect x="960" y="322" width="190" height="50" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="970" y="342" font-size="8.8" fill="#3c414b" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">↑ L2 · upsample + skip(L2)</text>
+<text x="970" y="358" font-size="8.6" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">1×1 Conv → decoder_L2 ×2</text>
+<rect x="960" y="382" width="190" height="50" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="970" y="402" font-size="8.8" fill="#3c414b" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">↑ L1 · upsample + skip(L1)</text>
+<text x="970" y="418" font-size="8.6" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">1×1 Conv → decoder_L1 ×2</text>
+<rect x="960" y="442" width="190" height="50" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="970" y="462" font-size="8.8" fill="#3c414b" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Refinement · 4×GAE</text>
+<text x="970" y="478" font-size="8.6" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">3×3 Conv → Sigmoid</text>
+<line x1="1055" y1="254" x2="1055" y2="262" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="1055" y1="312" x2="1055" y2="320" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="1055" y1="372" x2="1055" y2="380" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="1055" y1="432" x2="1055" y2="440" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="340" y1="325" x2="368" y2="325" stroke="#6f6a62" stroke-width="1.6" marker-end="url(#arrow-ink)"/>
+<text x="346" y="315" font-size="8.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">IR′, VI′</text>
+<line x1="650" y1="325" x2="678" y2="325" stroke="#d9480f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<text x="656" y="315" font-size="8.5" fill="#d9480f" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L4</text>
+<line x1="910" y1="325" x2="938" y2="325" stroke="#d9480f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<text x="916" y="315" font-size="8.5" fill="#d9480f" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">deep</text>
+<path d="M 650 180 L 650 132 L 1055 132 L 1055 148" fill="none" stroke="#d9480f" stroke-width="1.3" stroke-dasharray="5 5" marker-end="url(#arrow-accent)"/>
+<text x="664" y="123" font-size="8.7" fill="#d9480f" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">skip: L1–L3 features from both encoders</text>
+<line x1="1055" y1="530" x2="1055" y2="558" stroke="#d9480f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<rect x="945" y="560" width="220" height="44" rx="12" fill="#fcebe4" stroke="#f0cdbf" stroke-width="1.2" filter="url(#soft)" />
+<text x="1055" y="587" font-size="12.5" fill="#d9480f" font-weight="700" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Fused image · 3 channels</text>
+<rect x="150" y="700" width="490" height="118" rx="14" fill="#eef4ff" stroke="#d4e0fb" stroke-width="1.2" filter="url(#soft)" />
+<text x="170" y="728" font-size="13.5" fill="#3455b0" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">SharedSemanticEncoder</text>
+<text x="170" y="748" font-size="9.2" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">S_ir = Enc(IR) · S_vi = Enc(VI) · S_fused = Enc(fused)</text>
+<text x="170" y="768" font-size="9" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L_sem = 0.5·d(S_f, S_ir) + 0.5·d(S_f, S_vi) − 0.1·d(S_ir, S_vi)</text>
+<text x="170" y="788" font-size="8.4" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">note: S_ir / S_vi use the original inputs, before ASG</text>
+<text x="170" y="806" font-size="8.4" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">cosine distance d(·,·)</text>
+<rect x="680" y="700" width="490" height="118" rx="14" fill="#eefaf5" stroke="#c9e9dc" stroke-width="1.2" filter="url(#soft)" />
+<text x="700" y="728" font-size="13.5" fill="#0f766e" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Reference-free quality branch</text>
+<text x="700" y="748" font-size="9.2" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">q_pred = Q_net(fused)</text>
+<text x="700" y="768" font-size="9" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">q* = max(q_ir, q_vi); q_ir/q_vi from gradient + contrast + entropy</text>
+<text x="700" y="788" font-size="9" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">L_quality = MSE(q_pred, q*)</text>
+<text x="700" y="806" font-size="8.4" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">q* is detached before the MSE</text>
+<path d="M 1080 604 L 1080 696" fill="none" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="5 5" marker-end="url(#arrow-ink)"/>
+<text x="40" y="850" font-size="9.2" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Total = L_fusion (4·intensity + 1·SSIM + 12·color + 10·gradient) + λ_sem·L_sem + λ_q·L_quality      λ_sem = 0.05 · λ_q = 0.02</text>
+</svg>

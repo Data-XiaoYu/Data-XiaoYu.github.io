@@ -332,3 +332,36 @@ a:hover { text-decoration: underline; }
   .proj-nav a.home-link { display: none; }
 }
 
+
+
+/* ---------- architecture figures ---------- */
+.archdiagram {
+  width: min(1120px, calc(100vw - 48px));
+  margin: 1.6rem calc((100% - min(1120px, 100vw - 48px)) / 2) 1.4rem;
+  padding: 12px;
+  border: 1px solid var(--fury-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--fury-shadow);
+}
+.archdiagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+}
+.archdiagram-scroll a { display: block; cursor: zoom-in; }
+.archdiagram-scroll img { display: block; width: 100%; height: auto; }
+.archdiagram figcaption {
+  margin-top: 10px;
+  padding: 0 4px;
+  color: var(--fury-muted);
+  font-size: .78rem;
+  line-height: 1.65;
+}
+.archdiagram figcaption code { white-space: nowrap; }
+.archdiagram figcaption a { color: var(--fury-accent); }
+@media (max-width: 720px) {
+  .archdiagram { padding: 8px; border-radius: 14px; }
+  .archdiagram-scroll a,
+  .archdiagram-scroll img { min-width: 760px; }
+}

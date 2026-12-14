@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="dep-title dep-desc">
+<title id="dep-title">DEP-Fuse architecture</title>
+<desc id="dep-desc">Evidence encoder with shared and private branches, CES attention exchange with ACR, averaging and max fusion, and a reconstruction decoder.</desc>
+<defs>
+  <filter id="soft" x="-12%" y="-12%" width="124%" height="130%">
+    <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#17191f" flood-opacity="0.075"/>
+  </filter>
+  <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6f6a62"/>
+  </marker>
+  <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#d9480f"/>
+  </marker>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#878d99"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1200" height="700" rx="18" fill="#fbfaf8" stroke="none" stroke-width="1.2" />
+<text x="40" y="40" font-size="11" fill="#d9480f" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" letter-spacing="2.2">ARCHITECTURE · DEP-FUSE</text>
+<text x="40" y="72" font-size="24" fill="#17191f" font-weight="700" text-anchor="start" font-family="'Georgia','Songti SC','Noto Serif SC',serif">Discrepant Evidence Preservation</text>
+<text x="40" y="94" font-size="11.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">1-channel visible / infrared inputs  →  1-channel fused output</text>
+<circle cx="888" cy="44" r="5" fill="#d9480f"/>
+<text x="902" y="48" font-size="10.5" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">shared evidence</text>
+<circle cx="1004" cy="44" r="5" fill="#b9b1a5"/>
+<text x="1018" y="48" font-size="10.5" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">discrepant detail</text>
+<text x="888" y="68" font-size="10" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">default: shared = origin · detail = adaptive/ACR</text>
+<text x="40" y="130" font-size="10.5" fill="#a59d92" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" letter-spacing="1.8">INPUTS</text>
+<text x="170" y="130" font-size="10.5" fill="#a59d92" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" letter-spacing="1.8">EVIDENCE ENCODER</text>
+<text x="480" y="130" font-size="10.5" fill="#a59d92" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" letter-spacing="1.8">EVIDENCE EXCHANGE</text>
+<text x="840" y="130" font-size="10.5" fill="#a59d92" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" letter-spacing="1.8">RECONSTRUCTION</text>
+<rect x="40" y="180" width="100" height="58" rx="14" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="56" y="204" font-size="13.5" fill="#17191f" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Visible</text>
+<text x="56" y="222" font-size="10.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">1 channel</text>
+<rect x="40" y="370" width="100" height="58" rx="14" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="56" y="394" font-size="13.5" fill="#17191f" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Infrared</text>
+<text x="56" y="412" font-size="10.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">1 channel</text>
+<line x1="140" y1="209" x2="178" y2="209" stroke="#6f6a62" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<line x1="140" y1="399" x2="178" y2="399" stroke="#6f6a62" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<rect x="180" y="150" width="250" height="300" rx="16" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="200" y="178" font-size="15" fill="#17191f" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">EvidenceStem  ×2</text>
+<text x="200" y="196" font-size="10.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">applied to VI / IR · weights shared</text>
+<rect x="200" y="216" width="210" height="36" rx="9" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="305" y="239" font-size="11.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">3×3 Conv · 1 → 64</text>
+<rect x="200" y="270" width="210" height="64" rx="11" fill="#fcebe4" stroke="#f0cdbf" stroke-width="1.2" />
+<text x="216" y="292" font-size="12.5" fill="#17191f" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Shared branch</text>
+<text x="216" y="310" font-size="10.5" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">4 × TransformerBlock</text>
+<rect x="200" y="350" width="210" height="64" rx="11" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="216" y="372" font-size="12.5" fill="#17191f" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Private branch</text>
+<text x="216" y="390" font-size="10.5" fill="#3c414b" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">2 × StarBlock</text>
+<line x1="410" y1="304" x2="430" y2="304" stroke="#d9480f" stroke-width="1.6"/>
+<line x1="410" y1="384" x2="430" y2="384" stroke="#8b847a" stroke-width="1.6"/>
+<text x="434" y="292" font-size="9.5" fill="#d9480f" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">vi_s, ir_s</text>
+<text x="434" y="372" font-size="9.5" fill="#878d99" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">vi_p, ir_p</text>
+<rect x="490" y="190" width="310" height="150" rx="14" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="510" y="218" font-size="15" fill="#17191f" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">SharedEvidenceExchange</text>
+<rect x="714" y="198" width="66" height="20" rx="10.0" fill="#fcebe4" stroke="#f0cdbf" stroke-width="1"/><text x="747.0" y="211.23" font-size="9.5" fill="#d9480f" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">origin</text>
+<text x="510" y="240" font-size="11.5" fill="#3c414b" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">2 × CES + FFN</text>
+<text x="510" y="258" font-size="10.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">main → K,V   ·   aux → Q</text>
+<text x="510" y="286" font-size="12.5" fill="#d9480f" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">mean:  (vi + ir) / 2</text>
+<line x1="430" y1="304" x2="488" y2="304" stroke="#d9480f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<rect x="490" y="370" width="310" height="150" rx="14" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="510" y="398" font-size="15" fill="#17191f" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">DiscrepantDetailExchange</text>
+<rect x="690" y="378" width="90" height="20" rx="10.0" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1"/><text x="735.0" y="391.23" font-size="9.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">adaptive / ACR</text>
+<text x="510" y="420" font-size="11.5" fill="#3c414b" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">2 × CES + FFN</text>
+<text x="510" y="438" font-size="10.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">main → K,V   ·   aux → Q</text>
+<text x="510" y="466" font-size="12.5" fill="#17191f" font-weight="650" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">max:  DDP</text>
+<line x1="430" y1="384" x2="488" y2="384" stroke="#8b847a" stroke-width="1.6" marker-end="url(#arrow-ink)"/>
+<line x1="800" y1="260" x2="838" y2="260" stroke="#d9480f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<text x="805" y="252" font-size="9.5" fill="#d9480f" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">share</text>
+<line x1="800" y1="440" x2="838" y2="440" stroke="#8b847a" stroke-width="1.6" marker-end="url(#arrow-ink)"/>
+<text x="805" y="432" font-size="9.5" fill="#878d99" font-weight="600" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">private</text>
+<rect x="840" y="170" width="260" height="380" rx="16" fill="#ffffff" stroke="#e6e0d8" stroke-width="1.2" filter="url(#soft)" />
+<text x="860" y="198" font-size="14" fill="#17191f" font-weight="700" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">DEPReconstructionDecoder</text>
+<rect x="860" y="222" width="220" height="32" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="970" y="243" font-size="10.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">concat [share; private]</text>
+<rect x="860" y="270" width="220" height="32" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="970" y="291" font-size="10.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">1×1 Conv · 2C → C</text>
+<rect x="860" y="318" width="220" height="32" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="970" y="339" font-size="10.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">2 × TransformerBlock</text>
+<rect x="860" y="366" width="220" height="32" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="970" y="387" font-size="10.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">3×3 Conv → LeakyReLU</text>
+<rect x="860" y="414" width="220" height="32" rx="8" fill="#f4f1eb" stroke="#e6e0d8" stroke-width="1.2" />
+<text x="970" y="435" font-size="10.5" fill="#3c414b" font-weight="600" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">3×3 Conv → Sigmoid</text>
+<line x1="970" y1="254" x2="970" y2="266" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="970" y1="302" x2="970" y2="314" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="970" y1="350" x2="970" y2="362" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="970" y1="398" x2="970" y2="410" stroke="#a9a199" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<line x1="970" y1="550" x2="970" y2="590" stroke="#d9480f" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<rect x="860" y="592" width="220" height="44" rx="12" fill="#fcebe4" stroke="#f0cdbf" stroke-width="1.2" filter="url(#soft)" />
+<text x="970" y="619" font-size="12.5" fill="#d9480f" font-weight="700" text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Fused image · 1 channel</text>
+<text x="40" y="636" font-size="10.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Default modes: shared = origin · detail = adaptive / ACR</text>
+<text x="40" y="656" font-size="10.5" fill="#878d99" font-weight="400" text-anchor="start" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">Training: pixel loss with 11×11 local-mean mask + 10 × gradient loss (Sobel max)</text>
+</svg>

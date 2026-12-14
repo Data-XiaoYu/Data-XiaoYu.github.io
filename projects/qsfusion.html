@@ -81,31 +81,43 @@
     <section id="method">
       <h2 class="proj-h2">方法总览</h2>
       <p>
-        输入的红外与可见光图像先经过 <strong>ASGModule</strong> 得到注意力掩码；然后用掩码对两路输入做互补加权，
-        送入两条 <strong>VisibleStreamEncoder</strong> / <strong>InfraredStreamEncoder</strong> 编码器。
-        编码器在 4 个尺度上提取特征，最深层的可见光/红外特征经过
-        <strong>DualStreamCrossAttention</strong>、<strong>FeatureFusionProjection</strong>、
-        <strong>AWVAModule</strong> 与 <strong>MCIModule</strong> 完成跨模态融合；
-        解码阶段用 <strong>UpsampleProjection</strong> 与逐层跳跃融合（<code>fusion_skip_l*</code>）恢复分辨率，
-        最后由 GAE 块细化并输出融合图像。
+        输入是 3 通道 RGB 的可见光与红外图像。<code>ASGModule</code> 先在两路图像上计算 Sobel 梯度并加回原图，
+        再用轻量卷积提取特征；拼接两路特征后由掩码网络输出
+        <code>M = σ(mask_net([f_IR, f_VI]))</code>。<code>M</code> 作为红外权重、<code>1 − M</code>
+        作为可见光权重，同时保留 0.05 的残差比例，得到增强后的 <code>IR′</code> 与 <code>VI′</code>。
       </p>
-      <div class="flow">
-        <div class="node">可见光 VI<small>RGB</small></div>
-        <div class="node">红外 IR<small>RGB</small></div>
-        <span class="arrow">→</span>
-        <div class="node accent">ASGModule<small>Sobel 边缘增强<br>注意力掩码 M</small></div>
-        <span class="arrow">→</span>
-        <div class="node accent">双流多尺度编码<small>Visible / Infrared Stream<br>GAEBlock × 4 尺度</small></div>
-        <span class="arrow">→</span>
-        <div class="node accent">深度跨模态融合<small>Cross-Attention<br>AWVA + MCI</small></div>
-        <span class="arrow">→</span>
-        <div class="node">多尺度解码<small>跳跃融合 + GAE<br>Refinement</small></div>
-        <span class="arrow">→</span>
-        <div class="node">融合图像</div>
-      </div>
+      <figure class="archdiagram">
+        <div class="archdiagram-scroll">
+          <a href="/projects/assets/qsfusion-architecture.svg" target="_blank" rel="noopener">
+            <img src="/projects/assets/qsfusion-architecture.svg" alt="QSFusion 整体架构：ASGModule、双流四尺度编码器、深层跨模态融合、多尺度解码器、语义与无参考质量分支" loading="lazy">
+          </a>
+        </div>
+        <figcaption>
+          图 1 · QSFusion 整体架构。L4 特征经过深层跨模态融合后进入解码器；L1–L3 特征通过
+          <code>FusionSkip</code> 进入对应解码级，最终输出 3 通道融合图。语义分支与无参考质量分支在训练时提供监督。
+          点击图片可查看大图。
+        </figcaption>
+      </figure>
       <p>
-        与主分支并行，模型还会计算 <code>s_ir</code>、<code>s_vi</code>、<code>s_fused</code> 三个语义特征，
-        以及由无参考质量估计器预测的 <code>q_pred</code>。它们共同构成训练时的语义损失和质量损失。
+        增强后的两路图像分别进入 <code>VisibleStreamEncoder</code> / <code>InfraredStreamEncoder</code>。
+        默认配置下每个编码器包含 4 个尺度，每级 2 个 <code>GAEBlock</code>（MDTA + CFFN），级间用
+        <code>3×3 Conv + PixelUnshuffle</code> 下采样。最深层的 L4 可见光/红外特征先经过
+        <code>DualStreamCrossAttention</code> 双向交互，再由 <code>FeatureFusionProjection</code>
+        拼接并 1×1 降维，依次经过 <code>AWVAModule</code>、<code>MCIModule</code> 得到深层融合特征。
+      </p>
+      <p>
+        解码从 L4 的 <code>deep_decoder</code>（2 个 <code>GAEBlock</code>）开始。L3、L2、L1 每级先做
+        <code>UpsampleProjection</code>，与对应尺度的 <code>FusionSkip</code>（把该级 VI/IR 特征拼接后
+        1×1 降维）拼接，再经 1×1 <code>channel_projection</code> 和该级 <code>decoder_l*</code>
+        （各 2 个 <code>GAEBlock</code>）。最后经过 4 个 <code>GAEBlock</code> 的 refinement 和
+        <code>3×3 Conv → Sigmoid</code> 输出 3 通道融合图像。
+      </p>
+      <p>
+        与主分支并行，<code>SharedSemanticEncoder</code> 分别对原始红外、可见光和 fused 图像输出
+        <code>s_ir, s_vi, s_fused</code>；<code>ReferenceFreeQualityEstimator</code>（Q_net）只对 fused
+        预测 <code>q_pred</code>。质量目标由原始红外/可见光的梯度能量、局部对比度和软熵构造，取最大值
+        <code>q* = max(q_ir, q_vi)</code> 并 detach。语义损失使用余弦距离，质量损失使用 MSE。
+        训练选项中的默认权重为 <code>λ_sem = 0.05</code>、<code>λ_q = 0.02</code>。
       </p>
     </section>
 
@@ -176,8 +188,12 @@ return torch.sigmoid(attention_mask)</code></pre>
         同时保留 0.05 的残差比例，避免完全丢弃另一路的信息：
       </p>
       <pre><code>attention_mask = self.asg(infrared, visible)
-enhanced_infrared = infrared * attention_mask + 0.05 * infrared * (1.0 - attention_mask)
-enhanced_visible = visible * (1.0 - attention_mask) + 0.05 * visible * attention_mask</code></pre>
+infrared_weight = attention_mask
+visible_weight = 1.0 - attention_mask
+
+residual_ratio = 0.05
+enhanced_infrared = infrared * infrared_weight + residual_ratio * infrared * (1.0 - infrared_weight)
+enhanced_visible = visible * visible_weight + residual_ratio * visible * (1.0 - visible_weight)</code></pre>
 
       <h3>2. 双流骨干：GAEBlock 与多尺度结构</h3>
       <p>
@@ -238,10 +254,10 @@ q_star = torch.maximum(q_ir, q_vi).detach()</code></pre>
         <code>lambda_quality = 0.02</code>：
       </p>
       <pre><code>fusion_loss = (
-    4.0 * loss_intensity
-    + 1.0 * loss_ssim
-    + 12.0 * loss_color
-    + 10.0 * loss_gradient
+    self.intensity_weight * loss_intensity
+    + self.ssim_weight * loss_ssim
+    + self.color_weight * loss_color
+    + self.gradient_weight * loss_gradient
 )
 total = fusion_loss + self.lambda_semantic * loss_semantic + self.lambda_quality * loss_quality</code></pre>
       <p>

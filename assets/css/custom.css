@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    Fury · personal blog theme
    Layered on top of vuepress-theme-reco (light mode only)
    ========================================================= */
@@ -188,6 +188,8 @@ body {
 .home-blog { padding: 64px 0 0 !important; }
 
 .home-blog .hero {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
   position: relative;
   height: 520px !important;
   display: flex;
@@ -864,3 +866,128 @@ body {
 
 /* make click-toggle dropdowns work on touch devices too */
 .dropdown-wrapper.open > .nav-dropdown { display: block !important; }
+
+
+/* ---------- featured research projects on the homepage cover ---------- */
+.home-blog .hero-projects {
+  box-sizing: border-box;
+  min-width: 0;
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  max-width: 1160px;
+  margin: -62px auto 0;
+  padding: 0 24px;
+}
+.home-blog .hero-project {
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 22px 17px;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 18px 45px rgba(8, 13, 20, .18);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: var(--fury-ink);
+  text-decoration: none;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.home-blog .hero-project:hover {
+  transform: translateY(-4px);
+  border-color: var(--fury-accent-soft);
+  box-shadow: 0 24px 60px rgba(8, 13, 20, .24);
+  text-decoration: none;
+}
+.home-blog .hero-project-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.home-blog .hero-project-kicker {
+  color: var(--fury-accent);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+.home-blog .hero-project-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fury-accent-soft);
+  color: var(--fury-accent);
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform .25s ease, background .25s ease, color .25s ease;
+}
+.home-blog .hero-project:hover .hero-project-arrow {
+  transform: translate(2px, -2px);
+  background: var(--fury-accent);
+  color: #fff;
+}
+.home-blog .hero-project-title {
+  font-family: var(--fury-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .01em;
+  color: var(--fury-ink);
+}
+.home-blog .hero-project-desc {
+  color: var(--fury-ink-2);
+  font-size: .86rem;
+  line-height: 1.55;
+}
+.home-blog .hero-project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.home-blog .hero-project-meta span {
+  padding: 3px 9px;
+  border: 1px solid var(--fury-line);
+  border-radius: 999px;
+  background: var(--fury-paper);
+  color: var(--fury-muted);
+  font-size: .68rem;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+.home-blog .home-blog-wrapper { margin-top: 30px !important; }
+
+@media (max-width: 960px) {
+  .home-blog .hero-projects {
+    margin-top: -48px;
+    gap: 14px;
+    padding: 0 16px;
+  }
+  .home-blog .hero-project { padding: 16px 18px; }
+  .home-blog .hero-project-title { font-size: 1.25rem; }
+}
+@media (max-width: 719px) {
+  .home-blog .hero-projects {
+    grid-template-columns: 1fr;
+    margin-top: -36px;
+    gap: 10px;
+    padding: 0 16px;
+  }
+  .home-blog .hero-project { padding: 15px 18px 14px; border-radius: 16px; }
+  .home-blog .hero-project-kicker { font-size: .62rem; letter-spacing: .2em; }
+  .home-blog .hero-project-title { font-size: 1.2rem; }
+  .home-blog .hero-project-desc { font-size: .8rem; }
+  .home-blog .home-blog-wrapper { margin-top: 24px !important; }
+}
+
+
